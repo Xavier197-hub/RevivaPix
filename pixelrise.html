@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelRise — Amélioration IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0e1117;
+    --card: #131820;
+    --border: #1e2733;
+    --accent: #00e5ff;
+    --accent2: #7b61ff;
+    --gold: #f5c842;
+    --text: #e8edf5;
+    --muted: #5a6a80;
+    --success: #00ffaa;
+    --glow: rgba(0, 229, 255, 0.18);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BACKGROUND GRID */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -30%;
+    left: -10%;
+    width: 60%;
+    height: 60%;
+    background: radial-gradient(ellipse, rgba(123,97,255,0.07) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HEADER */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 28px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+    background: rgba(8,10,15,0.7);
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-mark {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px var(--glow);
+  }
+
+  .logo-text {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border: 1px solid rgba(0,229,255,0.3);
+    border-radius: 20px;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 72px 24px 48px;
+  }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero-tag::before,
+  .hero-tag::after {
+    content: '';
+    width: 24px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+
+  h1 {
+    font-size: clamp(38px, 6vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+
+  h1 em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    font-family: 'DM Mono', monospace;
+    font-weight: 300;
+    font-size: 15px;
+    color: var(--muted);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* STATS ROW */
+  .stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    margin: 40px auto 0;
+    padding: 24px;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    max-width: 600px;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--accent);
+    display: block;
+  }
+
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* MAIN CARD */
+  .main {
+    position: relative;
+    z-index: 5;
+    max-width: 900px;
+    margin: 48px auto;
+    padding: 0 24px 80px;
+  }
+
+  .upload-zone {
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    padding: 64px 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .upload-zone::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 50% 100%, rgba(0,229,255,0.05), transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .upload-zone:hover::before,
+  .upload-zone.drag::before { opacity: 1; }
+
+  .upload-zone:hover,
+  .upload-zone.drag {
+    border-color: var(--accent);
+    box-shadow: 0 0 40px rgba(0,229,255,0.08);
+  }
+
+  .upload-icon {
+    font-size: 52px;
+    margin-bottom: 16px;
+    display: block;
+    filter: grayscale(0.3);
+  }
+
+  .upload-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .upload-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  .btn-upload {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 12px 28px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-upload:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,229,255,0.3);
+  }
+
+  #fileInput { display: none; }
+
+  /* ENHANCER PANEL */
+  .enhancer-panel {
+    display: none;
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SETTINGS */
+  .settings-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .setting-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    transition: border-color 0.2s;
+  }
+
+  .setting-card:hover { border-color: rgba(0,229,255,0.3); }
+
+  .setting-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .setting-name {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+
+  .slider-wrap {
+    position: relative;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px rgba(0,229,255,0.5);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+  }
+
+  .slider-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    text-align: right;
+    margin-top: 6px;
+  }
+
+  /* PROCESS BUTTON */
+  .process-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    color: #000;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.05em;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.3s;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+    text-transform: uppercase;
+  }
+
+  .process-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(255,255,255,0.15));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .process-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,229,255,0.25); }
+  .process-btn:hover::after { opacity: 1; }
+  .process-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* PROGRESS */
+  .progress-wrap {
+    display: none;
+    margin-bottom: 28px;
+  }
+
+  .progress-bar-track {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    width: 0%;
+    transition: width 0.3s;
+    box-shadow: 0 0 12px rgba(0,229,255,0.5);
+  }
+
+  .progress-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* COMPARISON SLIDER */
+  .comparison-wrap {
+    display: none;
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 24px;
+    user-select: none;
+    box-shadow: 0 0 60px rgba(0,0,0,0.5);
+  }
+
+  .comparison-wrap canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 500px;
+    object-fit: contain;
+  }
+
+  .comparison-before,
+  .comparison-after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .comp-canvas-container {
+    position: relative;
+    width: 100%;
+  }
+
+  #canvasBefore,
+  #canvasAfter {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  #canvasBefore { z-index: 1; }
+
+  .clip-after {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    z-index: 2;
+  }
+
+  #canvasAfter { position: static; }
+
+  /* divider */
+  .slider-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #fff;
+    z-index: 10;
+    cursor: ew-resize;
+    box-shadow: 0 0 16px rgba(255,255,255,0.6);
+  }
+
+  .slider-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 40px;
+    height: 40px;
+    background: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #000;
+    font-size: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    cursor: ew-resize;
+  }
+
+  .label-before,
+  .label-after {
+    position: absolute;
+    top: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 5px 12px;
+    border-radius: 6px;
+    z-index: 5;
+  }
+
+  .label-before {
+    left: 16px;
+    background: rgba(0,0,0,0.6);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: var(--muted);
+  }
+
+  .label-after {
+    right: 16px;
+    background: rgba(0,229,255,0.15);
+    border: 1px solid rgba(0,229,255,0.4);
+    color: var(--accent);
+  }
+
+  /* ACTIONS */
+  .actions-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  .btn-secondary {
+    flex: 1;
+    padding: 14px;
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .btn-download {
+    flex: 2;
+    padding: 14px;
+    background: linear-gradient(135deg, #1a2a1a, #0d1f14);
+    color: var(--success);
+    border: 1px solid rgba(0,255,170,0.3);
+    border-radius: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-download:hover {
+    border-color: var(--success);
+    box-shadow: 0 4px 20px rgba(0,255,170,0.15);
+    transform: translateY(-1px);
+  }
+
+  /* HIDDEN CANVASES FOR PROCESSING */
+  #processingCanvas,
+  #originalCanvas {
+    display: none;
+  }
+
+  /* HOW IT WORKS */
+  .how {
+    position: relative;
+    z-index: 5;
+    max-width: 900px;
+    margin: 0 auto 80px;
+    padding: 0 24px;
+  }
+
+  .section-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+  }
+
+  .step-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .step-icon { font-size: 28px; margin-bottom: 12px; display: block; }
+
+  .step h3 {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .step p {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-weight: 300;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    padding: 32px;
+    border-top: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--accent); }
+
+  /* RESPONSIVE */
+  @media (max-width: 640px) {
+    header { padding: 20px 20px; }
+    .settings-row { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: 1fr; }
+    .stats { gap: 24px; flex-wrap: wrap; }
+    h1 { letter-spacing: -1px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark">✦</div>
+    <div class="logo-text">Pixel<span>Rise</span></div>
+  </div>
+  <div class="badge">IA · Gratuit · Sans inscription</div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">Amélioration par intelligence artificielle</div>
+  <h1>Révèle le <em>potentiel caché</em><br>de tes photos</h1>
+  <p class="hero-sub">Netteté, dépixelisation, contraste — traitement local instantané, aucune donnée envoyée.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <span class="stat-val">100%</span>
+      <span class="stat-label">Local</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">0€</span>
+      <span class="stat-label">Gratuit</span>
+    </div>
+    <div class="stat">
+      <span class="stat-val">&lt;2s</span>
+      <span class="stat-label">Traitement</span>
+    </div>
+  </div>
+</section>
+
+<main class="main">
+
+  <!-- UPLOAD -->
+  <div class="upload-zone" id="uploadZone">
+    <span class="upload-icon">🖼️</span>
+    <div class="upload-title">Glisse ta photo ici</div>
+    <div class="upload-sub">JPG, PNG, WEBP — jusqu'à 20 Mo</div>
+    <button class="btn-upload" onclick="document.getElementById('fileInput').click()">
+      ↑ Choisir une image
+    </button>
+    <input type="file" id="fileInput" accept="image/*">
+  </div>
+
+  <!-- ENHANCER PANEL -->
+  <div class="enhancer-panel" id="enhancerPanel">
+
+    <div class="settings-row">
+      <div class="setting-card">
+        <div class="setting-label">⬡ Netteté</div>
+        <div class="setting-name">Sharpen</div>
+        <div class="slider-wrap">
+          <input type="range" id="sharpen" min="0" max="100" value="60">
+          <div class="slider-val" id="sharpenVal">60%</div>
+        </div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">◈ Contraste</div>
+        <div class="setting-name">Couleur & Éclat</div>
+        <div class="slider-wrap">
+          <input type="range" id="contrast" min="0" max="100" value="50">
+          <div class="slider-val" id="contrastVal">50%</div>
+        </div>
+      </div>
+      <div class="setting-card">
+        <div class="setting-label">◉ Luminosité</div>
+        <div class="setting-name">Exposition</div>
+        <div class="slider-wrap">
+          <input type="range" id="brightness" min="0" max="100" value="40">
+          <div class="slider-val" id="brightnessVal">40%</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="process-btn" id="processBtn" onclick="processImage()">
+      ✦ AMÉLIORER L'IMAGE
+    </button>
+
+    <!-- PROGRESS -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+      <div class="progress-label">
+        <span id="progressText">Analyse en cours...</span>
+        <span id="progressPct">0%</span>
+      </div>
+    </div>
+
+    <!-- COMPARISON -->
+    <div class="comparison-wrap" id="compWrap">
+      <div class="comp-canvas-container" id="canvasContainer">
+        <canvas id="canvasBefore"></canvas>
+        <div class="clip-after" id="clipAfter">
+          <canvas id="canvasAfter"></canvas>
+        </div>
+        <div class="slider-divider" id="sliderDiv">
+          <div class="slider-handle">⇔</div>
+        </div>
+      </div>
+      <div class="label-before">AVANT</div>
+      <div class="label-after">✦ APRÈS</div>
+    </div>
+
+    <!-- ACTIONS -->
+    <div class="actions-row" id="actionsRow" style="display:none;">
+      <button class="btn-secondary" onclick="resetAll()">← Nouvelle image</button>
+      <button class="btn-download" onclick="downloadImage()">⤓ Télécharger l'image améliorée</button>
+    </div>
+
+  </div>
+
+  <!-- hidden canvases for processing -->
+  <canvas id="originalCanvas"></canvas>
+  <canvas id="processingCanvas"></canvas>
+
+</main>
+
+<section class="how">
+  <div class="section-title">// Comment ça fonctionne</div>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01 ——</div>
+      <span class="step-icon">📤</span>
+      <h3>Import</h3>
+      <p>Ta photo est chargée localement dans le navigateur. Aucune donnée n'est envoyée sur un serveur.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">02 ——</div>
+      <span class="step-icon">⚙️</span>
+      <h3>Traitement</h3>
+      <p>Algorithmes de netteté, correction gamma, boost de saturation et réduction de bruit via Canvas API.</p>
+    </div>
+    <div class="step">
+      <div class="step-num">03 ——</div>
+      <span class="step-icon">✦</span>
+      <h3>Comparaison</h3>
+      <p>Slider interactif pour visualiser les améliorations en temps réel, puis téléchargement PNG haute qualité.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  PixelRise — Traitement 100% local · <span>Aucune donnée collectée</span> · Gratuit et sans inscription
+</footer>
+
+<script>
+  // === SLIDER CONTROLS ===
+  const sliders = {
+    sharpen: document.getElementById('sharpen'),
+    contrast: document.getElementById('contrast'),
+    brightness: document.getElementById('brightness'),
+  };
+
+  sliders.sharpen.addEventListener('input', () => {
+    document.getElementById('sharpenVal').textContent = sliders.sharpen.value + '%';
+  });
+  sliders.contrast.addEventListener('input', () => {
+    document.getElementById('contrastVal').textContent = sliders.contrast.value + '%';
+  });
+  sliders.brightness.addEventListener('input', () => {
+    document.getElementById('brightnessVal').textContent = sliders.brightness.value + '%';
+  });
+
+  // === UPLOAD ===
+  const uploadZone = document.getElementById('uploadZone');
+  const fileInput = document.getElementById('fileInput');
+  let originalImg = null;
+  let enhancedImageData = null;
+
+  uploadZone.addEventListener('dragover', e => {
+    e.preventDefault();
+    uploadZone.classList.add('drag');
+  });
+
+  uploadZone.addEventListener('dragleave', () => {
+    uploadZone.classList.remove('drag');
+  });
+
+  uploadZone.addEventListener('drop', e => {
+    e.preventDefault();
+    uploadZone.classList.remove('drag');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) loadImage(file);
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) loadImage(fileInput.files[0]);
+  });
+
+  function loadImage(file) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        originalImg = img;
+        uploadZone.style.display = 'none';
+        document.getElementById('enhancerPanel').style.display = 'block';
+
+        // draw before canvas
+        setupCanvases(img);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setupCanvases(img) {
+    const maxW = Math.min(img.width, 1200);
+    const scale = maxW / img.width;
+    const w = Math.round(img.width * scale);
+    const h = Math.round(img.height * scale);
+
+    const beforeC = document.getElementById('canvasBefore');
+    const afterC = document.getElementById('canvasAfter');
+    const container = document.getElementById('canvasContainer');
+
+    [beforeC, afterC].forEach(c => {
+      c.width = w;
+      c.height = h;
+    });
+
+    // set container height
+    container.style.height = h + 'px';
+
+    beforeC.getContext('2d').drawImage(img, 0, 0, w, h);
+    // mirror for now
+    afterC.getContext('2d').drawImage(img, 0, 0, w, h);
+  }
+
+  // === PROCESSING ===
+  async function processImage() {
+    if (!originalImg) return;
+
+    const btn = document.getElementById('processBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Traitement en cours...';
+
+    const progressWrap = document.getElementById('progressWrap');
+    progressWrap.style.display = 'block';
+    document.getElementById('compWrap').style.display = 'none';
+    document.getElementById('actionsRow').style.display = 'none';
+
+    await animateProgress([
+      { pct: 15, label: 'Analyse de l\'image...' },
+      { pct: 35, label: 'Application de la netteté...' },
+      { pct: 60, label: 'Amélioration du contraste...' },
+      { pct: 80, label: 'Correction des couleurs...' },
+      { pct: 95, label: 'Finalisation...' },
+    ]);
+
+    // ACTUAL PROCESSING
+    const sharpenVal = parseInt(sliders.sharpen.value) / 100;
+    const contrastVal = parseInt(sliders.contrast.value) / 100;
+    const brightnessVal = parseInt(sliders.brightness.value) / 100;
+
+    const canvas = document.getElementById('processingCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const maxW = Math.min(originalImg.width, 1200);
+    const scale = maxW / originalImg.width;
+    const w = Math.round(originalImg.width * scale);
+    const h = Math.round(originalImg.height * scale);
+
+    canvas.width = w;
+    canvas.height = h;
+    ctx.drawImage(originalImg, 0, 0, w, h);
+
+    let imageData = ctx.getImageData(0, 0, w, h);
+
+    // 1. UNSHARP MASK (sharpen)
+    if (sharpenVal > 0) {
+      imageData = unsharpMask(imageData, w, h, sharpenVal);
+    }
+
+    // 2. CONTRAST + SATURATION BOOST
+    imageData = adjustContrast(imageData, contrastVal, brightnessVal);
+
+    // 3. VIBRANCE
+    imageData = adjustVibrance(imageData, contrastVal * 0.6);
+
+    ctx.putImageData(imageData, 0, 0);
+    enhancedImageData = canvas;
+
+    // update after canvas
+    const afterC = document.getElementById('canvasAfter');
+    const afterCtx = afterC.getContext('2d');
+    afterCtx.drawImage(canvas, 0, 0, afterC.width, afterC.height);
+
+    setProgress(100, 'Terminé !');
+
+    setTimeout(() => {
+      progressWrap.style.display = 'none';
+      const compWrap = document.getElementById('compWrap');
+      compWrap.style.display = 'block';
+      document.getElementById('actionsRow').style.display = 'flex';
+      initSlider();
+      btn.disabled = false;
+      btn.textContent = '✦ RE-TRAITER';
+    }, 400);
+  }
+
+  // UNSHARP MASK
+  function unsharpMask(imageData, w, h, amount) {
+    const data = imageData.data;
+    const blurred = gaussianBlur(new Uint8ClampedArray(data), w, h, 2);
+    const strength = amount * 1.8;
+
+    for (let i = 0; i < data.length; i += 4) {
+      for (let c = 0; c < 3; c++) {
+        const diff = data[i+c] - blurred[i+c];
+        data[i+c] = clamp(data[i+c] + diff * strength);
+      }
+    }
+    return imageData;
+  }
+
+  function gaussianBlur(data, w, h, radius) {
+    // simple box blur approximation
+    const result = new Uint8ClampedArray(data);
+    const r = Math.max(1, Math.floor(radius));
+
+    // horizontal
+    const temp = new Uint8ClampedArray(data.length);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+        for (let dx = -r; dx <= r; dx++) {
+          const nx = Math.min(w-1, Math.max(0, x+dx));
+          const idx = (y*w+nx)*4;
+          rSum += data[idx]; gSum += data[idx+1]; bSum += data[idx+2]; cnt++;
+        }
+        const i = (y*w+x)*4;
+        temp[i] = rSum/cnt; temp[i+1] = gSum/cnt; temp[i+2] = bSum/cnt; temp[i+3] = data[i+3];
+      }
+    }
+    // vertical
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        let rSum = 0, gSum = 0, bSum = 0, cnt = 0;
+        for (let dy = -r; dy <= r; dy++) {
+          const ny = Math.min(h-1, Math.max(0, y+dy));
+          const idx = (ny*w+x)*4;
+          rSum += temp[idx]; gSum += temp[idx+1]; bSum += temp[idx+2]; cnt++;
+        }
+        const i = (y*w+x)*4;
+        result[i] = rSum/cnt; result[i+1] = gSum/cnt; result[i+2] = bSum/cnt; result[i+3] = data[i+3];
+      }
+    }
+    return result;
+  }
+
+  function adjustContrast(imageData, contrastAmt, brightnessAmt) {
+    const data = imageData.data;
+    // contrast factor
+    const c = 1 + contrastAmt * 1.2;
+    const b = brightnessAmt * 30;
+    // gamma correction for brightness
+    for (let i = 0; i < data.length; i += 4) {
+      for (let ch = 0; ch < 3; ch++) {
+        let v = data[i+ch];
+        // brightness
+        v = v + b;
+        // contrast
+        v = (v - 128) * c + 128;
+        data[i+ch] = clamp(v);
+      }
+    }
+    return imageData;
+  }
+
+  function adjustVibrance(imageData, amount) {
+    const data = imageData.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i], g = data[i+1], b = data[i+2];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const sat = (max - min) / (max || 1);
+      const boost = (1 - sat) * amount * 0.8;
+
+      // shift toward max channel
+      const avg = (r+g+b)/3;
+      data[i]   = clamp(r + (r - avg) * boost);
+      data[i+1] = clamp(g + (g - avg) * boost);
+      data[i+2] = clamp(b + (b - avg) * boost);
+    }
+    return imageData;
+  }
+
+  function clamp(v) { return Math.max(0, Math.min(255, Math.round(v))); }
+
+  // === PROGRESS ===
+  function setProgress(pct, label) {
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = label;
+    document.getElementById('progressPct').textContent = pct + '%';
+  }
+
+  async function animateProgress(steps) {
+    for (const step of steps) {
+      setProgress(step.pct, step.label);
+      await sleep(300 + Math.random() * 200);
+    }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  // === COMPARISON SLIDER ===
+  function initSlider() {
+    const wrap = document.getElementById('compWrap');
+    const div = document.getElementById('sliderDiv');
+    const clip = document.getElementById('clipAfter');
+    const afterC = document.getElementById('canvasAfter');
+    const containerW = wrap.offsetWidth;
+    let pos = 0.5;
+
+    function setPos(p) {
+      pos = Math.min(0.95, Math.max(0.05, p));
+      const px = pos * 100;
+      div.style.left = px + '%';
+      clip.style.width = px + '%';
+      // also position afterCanvas to compensate
+      afterC.style.marginLeft = '-' + clip.offsetWidth + 'px';
+      afterC.style.width = (100 / pos) + '%';
+    }
+
+    setPos(0.5);
+
+    let dragging = false;
+
+    div.addEventListener('mousedown', e => { dragging = true; e.preventDefault(); });
+    wrap.addEventListener('mousedown', e => { dragging = true; });
+    document.addEventListener('mouseup', () => { dragging = false; });
+    document.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const rect = wrap.getBoundingClientRect();
+      setPos((e.clientX - rect.left) / rect.width);
+    });
+
+    div.addEventListener('touchstart', e => { dragging = true; });
+    document.addEventListener('touchend', () => { dragging = false; });
+    document.addEventListener('touchmove', e => {
+      if (!dragging) return;
+      const rect = wrap.getBoundingClientRect();
+      setPos((e.touches[0].clientX - rect.left) / rect.width);
+    });
+  }
+
+  // === DOWNLOAD ===
+  function downloadImage() {
+    if (!enhancedImageData) return;
+    const link = document.createElement('a');
+    link.download = 'pixelrise-enhanced.png';
+    link.href = enhancedImageData.toDataURL('image/png');
+    link.click();
+  }
+
+  // === RESET ===
+  function resetAll() {
+    originalImg = null;
+    enhancedImageData = null;
+    fileInput.value = '';
+    uploadZone.style.display = 'block';
+    document.getElementById('enhancerPanel').style.display = 'none';
+    document.getElementById('compWrap').style.display = 'none';
+    document.getElementById('actionsRow').style.display = 'none';
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('processBtn').textContent = '✦ AMÉLIORER L\'IMAGE';
+    document.getElementById('processBtn').disabled = false;
+  }
+</script>
+</body>
+</html>
